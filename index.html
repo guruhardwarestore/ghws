@@ -311,15 +311,16 @@
               Security PIN
             </label>
             <input
-              id="ownerPasswordInput"
-              type="password"
-              maxlength="10"
-              inputmode="numeric"
-              placeholder="••••••"
-              class="w-full text-center text-2xl font-black tracking-[0.5em] py-3 rounded-2xl border-2 border-[#F59E0B] focus:border-[#241711] outline-none bg-white transition"
-              onkeydown="if(event.key==='Enter'){ event.preventDefault(); event.stopPropagation(); window.verifyOwnerPassword(event); return false; }"
-            />
-          </div>
+              
+  id="ownerPasswordInput"
+  type="password"
+  autocomplete="current-password"
+  placeholder="••••••••"
+  class="w-full text-center text-2xl font-black tracking-[0.5em] py-3 rounded-2xl border-2 border-[#F59E0B] focus:border-[#241711] outline-none"
+  onkeydown="if(event.key==='Enter'){ event.preventDefault(); event.stopPropagation(); window.verifyOwnerPassword(event); return false; }"
+/>
+
+      
 
           <div id="loginPinError" class="hidden bg-red-50 border border-red-300 text-red-800 text-xs font-bold p-3 rounded-xl">
             Incorrect PIN! Please try again.
