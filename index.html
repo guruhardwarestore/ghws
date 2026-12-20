@@ -3401,24 +3401,51 @@
       document.getElementById("loginStepMobile").classList.remove("hidden");
       document.getElementById("loginPinError").classList.add("hidden");
     };
+    
+    window.verifyOwnerPassword = async function (ev) {
+  if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
 
-    window.verifyOwnerPassword = function (ev) {
-      if (ev && typeof ev.preventDefault === "function") ev.preventDefault();
+  const cfg = getAppConfig();
+  const emailInput = document.getElementById("ownerEmailInput");
+  const pinInput = document.getElementById("ownerPasswordInput");
+  const email = String(emailInput ? emailInput.value : "").trim();
+  const password = String(pinInput ? pinInput.value : "").trim();
+  const pinErr = document.getElementById("loginPinError");
 
-      const cfg = getAppConfig();
-      const pinInput = document.getElementById("ownerPasswordInput");
-      const entered = String(pinInput ? pinInput.value : "").trim();
-      const pinErr = document.getElementById("loginPinError");
+  const showErr = (msg) => {
+    if (pinErr) {
+      pinErr.textContent = msg;
+      pinErr.classList.remove("hidden");
+    }
+    if (pinInput) {
+      pinInput.value = "";
+      pinInput.focus();
+    }
+  };
 
-      if (entered !== String(cfg.ownerPin || DEFAULT_OWNER_PIN)) {
-        pinErr.textContent = "Incorrect PIN! Please try again.";
-        pinErr.classList.remove("hidden");
-        if (pinInput) {
-          pinInput.value = "";
-          pinInput.focus();
-        }
-        return false;
-      }
+  if (!email || !password) {
+    showErr("Enter owner email and password.");
+    return false;
+  }
+
+  try {
+    if (!window.firebase || !firebase.auth) {
+      showErr("Auth SDK not loaded.");
+      return false;
+    }
+    const cred = await firebase.auth().signInWithEmailAndPassword(email, password);
+    const signedEmail = String(cred?.user?.email || "").toLowerCase();
+    const allowedEmail = String(cfg.ownerEmail || "rekeysaluja@gmail.com").toLowerCase();
+    if (signedEmail !== allowedEmail) {
+      await firebase.auth().signOut();
+      showErr("Unauthorized owner account.");
+      return false;
+    }
+  } catch (err) {
+    showErr(err && err.message ? err.message : "Sign-in failed.");
+    return false;
+  }
+
 
       pinErr.classList.add("hidden");
       enterAppSession({
